@@ -263,3 +263,78 @@ kbd {
   outline: 2px solid var(--text);
   outline-offset: 3px;
 }
+
+.hud__mute {
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+  line-height: 1;
+  background: var(--bg-open);
+  color: var(--text);
+  border: 1px solid var(--grid-line);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.hud__mute:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Touch controls - hidden wherever a fine pointer is available. */
+
+.dpad {
+  display: none;
+  grid-template-areas:
+    '. up .'
+    'left . right'
+    '. down .';
+  gap: 0.5rem;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.dpad__button {
+  width: 64px;
+  height: 56px;
+  font-size: 1.2rem;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--grid-line);
+  border-radius: 0.7rem;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+.dpad__button:active {
+  background: var(--filled);
+}
+
+.dpad__button--up {
+  grid-area: up;
+}
+.dpad__button--left {
+  grid-area: left;
+}
+.dpad__button--right {
+  grid-area: right;
+}
+.dpad__button--down {
+  grid-area: down;
+}
+
+@media (pointer: coarse) {
+  .dpad {
+    display: grid;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  /* Landscape has no vertical room to spare; keep the board dominant. */
+  .dpad__button {
+    height: 44px;
+    width: 56px;
+  }
+}

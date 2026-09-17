@@ -2,7 +2,15 @@ import type { HudState } from '../react/useGame';
 
 const WARNING_SECONDS = 5;
 
-export function Hud({ hud }: { hud: HudState }) {
+export function Hud({
+  hud,
+  muted,
+  onToggleMute,
+}: {
+  hud: HudState;
+  muted: boolean;
+  onToggleMute: () => void;
+}) {
   const progress = Math.min(100, (hud.fillPercent / hud.targetPercent) * 100);
   const urgent = hud.seconds <= WARNING_SECONDS;
 
@@ -27,6 +35,16 @@ export function Hud({ hud }: { hud: HudState }) {
         <span className="stat__label">Netz</span>
         <span className="hud__timer-value">{hud.seconds}s</span>
       </div>
+
+      <button
+        type="button"
+        className="hud__mute"
+        onClick={onToggleMute}
+        aria-pressed={muted}
+        aria-label={muted ? 'Ton einschalten' : 'Ton ausschalten'}
+      >
+        <span aria-hidden="true">{muted ? '\u{1F507}' : '\u{1F50A}'}</span>
+      </button>
     </header>
   );
 }
