@@ -1,0 +1,103 @@
+import { DeathCause, type GameCommand, GameState } from '../engine';
+import type { HudState } from '../react/useGame';
+
+const DEATH_MESSAGE: Record<DeathCause, string> = {
+  [DeathCause.SnakeHitPlayer]: 'Die Schlange hat dich erwischt.',
+  [DeathCause.SnakeHitTrail]: 'Die Schlange hat deinen Faden zerrissen.',
+  [DeathCause.SelfIntersect]: 'Du bist in dein eigenes Netz gelaufen.',
+  [DeathCause.Timeout]: 'Zu lange kein Netz geschlossen.',
+};
+
+export function Overlay({
+  hud,
+  command,
+}: {
+  hud: HudState;
+  command: (command: GameCommand) => void;
+}) {
+  switch (hud.state) {
+    case GameState.Menu:
+      return (
+        <Panel>
+          <h1 className="panel__title">MAMBA</h1>
+          <p className="panel__lead">
+            Spinne Netze durchs offene Feld und schliesse Flaechen ein. Erreiche{' '}
+            {hud.targetPercent}%, bevor dich die Schlange erwischt.
+          </p>
+          <ul className="panel__keys">
+            <li>
+              <kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd> oder{' '}
+              <kbd>WASD</kbd> bewegen
+            </li>
+            <li>
+              <kbd>P</kbd> pausieren
+            </li>
+          </ul>
+          <button className="button" onClick={() => command('start')} autoFocus>
+            Spiel starten
+          </button>
+        </Panel>
+      );
+
+    case GameState.Paused:
+      return (
+        <Panel>
+          <h2 className="panel__title">Pause</h2>
+          <button className="button" onClick={() => command('resume')} autoFocus>
+            Weiter
+          </button>
+        </Panel>
+      );
+
+    case GameState.LevelIntro:
+      return (
+        <Panel transparent>
+          <h2 className="panel__title panel__title--soft">Level {hud.level}</h2>
+          {hud.deathCause !== null && (
+            <p className="panel__lead panel__lead--danger">{DEATH_MESSAGE[hud.deathCause]}</p>
+          )}
+        </Panel>
+      );
+
+    case GameState.LevelComplete:
+      return (
+        <Panel transparent>
+          <h2 className="panel__title panel__title--soft">Level {hud.level} geschafft</h2>
+          <p className="panel__lead">{hud.fillPercent}% erobert</p>
+        </Panel>
+      );
+
+    case GameState.Dying:
+      return (
+        <Panel transparent>
+          {hud.deathCause !== null && (
+            <p className="panel__lead panel__lead--danger">{DEATH_MESSAGE[hud.deathCause]}</p>
+          )}
+        </Panel>
+      );
+
+    case GameState.GameOver:
+      return (
+        <Panel>
+          <h2 className="panel__title">Game Over</h2>
+          <p className="panel__lead">
+            {hud.score.toLocaleString('de-CH')} Punkte in Level {hud.level}
+          </p>
+          <button className="button" onClick={() => command('restart')} autoFocus>
+            Nochmal
+          </button>
+        </Panel>
+      );
+
+    case GameState.Playing:
+      return null;
+  }
+}
+
+function Panel({ children, transparent }: { children: React.ReactNode; transparent?: boolean }) {
+  return (
+    <div className={`overlay${transparent ? ' overlay--transparent' : ''}`}>
+      <div className="panel">{children}</div>
+    </div>
+  );
+}

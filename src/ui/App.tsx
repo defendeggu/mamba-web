@@ -1,8 +1,19 @@
+import { useRef } from 'react';
+import { useGame } from '../react/useGame';
+import { Hud } from './Hud';
+import { Overlay } from './Overlay';
+
 export function App() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { hud, command } = useGame(canvasRef);
+
   return (
-    <main style={{ margin: 'auto', textAlign: 'center', padding: '2rem' }}>
-      <h1 style={{ letterSpacing: '0.2em', margin: 0 }}>MAMBA</h1>
-      <p style={{ color: 'var(--text-dim)' }}>Engine wird gebaut.</p>
-    </main>
+    <div className="app">
+      <Hud hud={hud} />
+      <div className="board">
+        <canvas ref={canvasRef} className="board__canvas" />
+        <Overlay hud={hud} command={command} />
+      </div>
+    </div>
   );
 }
