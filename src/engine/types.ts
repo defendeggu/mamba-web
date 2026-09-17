@@ -111,8 +111,10 @@ export interface LevelConfig {
   readonly name: string;
   readonly width: number;
   readonly height: number;
-  /** ASCII layout; see `parseLevelAscii`. Omit for a plain bordered field. */
+  /** ASCII layout for editor levels; see `parseAscii`. Omit for a generated field. */
   readonly layout?: string;
+  /** Rectangular SOLID blocks placed for built-in levels. */
+  readonly obstacleCount: number;
   readonly snakeCount: number;
   readonly snakeSpeed: number;
   readonly snakeLength: number;
@@ -131,9 +133,10 @@ export interface CaptureResult {
 }
 
 export interface GameSnapshot {
-  readonly grid: Grid;
-  readonly player: Player;
-  readonly snakes: readonly Snake[];
+  /** Swapped out on every level change, so the renderer must re-read it. */
+  grid: Grid;
+  player: Player;
+  snakes: Snake[];
   state: GameState;
   level: number;
   score: number;

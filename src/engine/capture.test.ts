@@ -82,7 +82,7 @@ describe('captureRegions', () => {
   });
 
   it('captures nothing when every region holds a snake, but still solidifies the web', () => {
-    const { grid, snakes, result } = run(`
+    const { grid, result } = run(`
       XXXXXXXXXXX
       X.S.*.S...X
       X...*.....X
