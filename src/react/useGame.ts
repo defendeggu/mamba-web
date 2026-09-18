@@ -127,14 +127,12 @@ export function useGame(
     const renderer = createRenderer(canvas);
     const parent = canvas.parentElement ?? canvas;
 
-    const observer = new ResizeObserver(() => {
-      const rect = parent.getBoundingClientRect();
-      renderer.resize(rect.width, rect.height);
-    });
-    observer.observe(parent);
+    // clientWidth/Height is the content box, so the board's border is excluded.
+    const syncSize = (): void => renderer.resize(parent.clientWidth, parent.clientHeight);
 
-    const initial = parent.getBoundingClientRect();
-    renderer.resize(initial.width, initial.height);
+    const observer = new ResizeObserver(syncSize);
+    observer.observe(parent);
+    syncSize();
 
     let frame = 0;
     let previous = performance.now();

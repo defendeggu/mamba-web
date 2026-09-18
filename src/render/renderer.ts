@@ -32,15 +32,22 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   const snakePositions: Smoothed[] = [];
   let elapsed = 0;
 
+  /**
+   * Only the backing store is set here. The display size comes from CSS, which
+   * keeps the canvas out of layout entirely - setting an explicit pixel size
+   * here let it grow its own container and resize itself forever.
+   */
   function resize(nextWidth: number, nextHeight: number): void {
     cssWidth = Math.max(1, nextWidth);
     cssHeight = Math.max(1, nextHeight);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    canvas.width = Math.round(cssWidth * dpr);
-    canvas.height = Math.round(cssHeight * dpr);
-    canvas.style.width = `${cssWidth}px`;
-    canvas.style.height = `${cssHeight}px`;
+    const width = Math.round(cssWidth * dpr);
+    const height = Math.round(cssHeight * dpr);
+    if (canvas.width === width && canvas.height === height) return;
+
+    canvas.width = width;
+    canvas.height = height;
   }
 
   function approach(current: Smoothed, targetX: number, targetY: number, dtSeconds: number): void {

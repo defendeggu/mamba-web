@@ -42,10 +42,17 @@ body {
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
   touch-action: manipulation;
+  /* The game owns the viewport; nothing here may ever scroll the page. */
+  overflow: hidden;
 }
 
+/*
+ * A definite height, not min-height. With min-height the canvas could grow the
+ * document, which gave the board more room, which resized the canvas again -
+ * an endless resize feedback loop.
+ */
 #root {
-  min-height: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -161,10 +168,14 @@ body {
   border: 1px solid var(--grid-line);
 }
 
+/*
+ * Absolutely positioned so the canvas contributes nothing to layout. Its size
+ * follows the board and can never feed back into it.
+ */
 .board__canvas {
   display: block;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
 }
 
 /* Overlays */
@@ -177,6 +188,9 @@ body {
   padding: 1rem;
   background: rgb(7 11 20 / 0.82);
   backdrop-filter: blur(3px);
+  /* A tall panel (game over with the leaderboard) scrolls inside the overlay,
+     never the page. */
+  overflow-y: auto;
 }
 
 .overlay--transparent {
@@ -339,11 +353,43 @@ kbd {
   }
 }
 
+/*
+ * Landscape is short on height, which is exactly what a D-pad below the board
+ * would consume. Put it beside the board instead so the board keeps the full
+ * remaining height.
+ */
 @media (pointer: coarse) and (orientation: landscape) {
-  /* Landscape has no vertical room to spare; keep the board dominant. */
+  /* Grid, not wrapped flex: wrapping would split the height evenly between the
+     two lines and inflate the HUD. Here the HUD takes what it needs and the
+     board row gets everything left. */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'hud hud'
+      'board dpad';
+  }
+
+  .hud {
+    grid-area: hud;
+  }
+
+  .board {
+    grid-area: board;
+    min-width: 0;
+  }
+
+  .dpad {
+    grid-area: dpad;
+    align-self: center;
+    padding-bottom: 0;
+    padding-right: env(safe-area-inset-right);
+  }
+
   .dpad__button {
     height: 44px;
-    width: 56px;
+    width: 52px;
   }
 }
 
