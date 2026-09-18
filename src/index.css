@@ -217,6 +217,14 @@ body {
   color: var(--danger);
 }
 
+.panel__version {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  opacity: 0.7;
+}
+
 .panel__keys {
   margin: 0;
   padding: 0;

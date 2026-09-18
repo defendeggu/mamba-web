@@ -129,6 +129,7 @@ function MenuPanel({
               Editor
             </button>
           </div>
+          <p className="panel__version">Version {__APP_VERSION__}</p>
         </>
       )}
     </Panel>

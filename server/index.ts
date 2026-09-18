@@ -3,8 +3,14 @@ import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import { resolve } from 'node:path';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { openScoreStore } from './db.js';
+
+// Both the dev process and the container run from the directory holding
+// package.json, so the deployed build can always report its own version.
+const { version: VERSION } = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'),
+) as { version: string };
 
 const PORT = Number(process.env['PORT'] ?? 8080);
 const HOST = process.env['HOST'] ?? '0.0.0.0';
@@ -45,7 +51,7 @@ export function buildServer(dbFile = DB_FILE) {
     allowList: [],
   });
 
-  app.get('/api/health', async () => ({ status: 'ok' }));
+  app.get('/api/health', async () => ({ status: 'ok', version: VERSION }));
 
   app.get('/api/scores', async (request, reply) => {
     const parsed = listQuerySchema.safeParse(request.query);
