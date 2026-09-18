@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { DeathCause, type GameCommand, GameState } from '../engine';
 import type { HudState } from '../react/useGame';
+import { Highscores } from './Highscores';
+import { ScoreSubmit } from './ScoreSubmit';
 
 const DEATH_MESSAGE: Record<DeathCause, string> = {
   [DeathCause.SnakeHitPlayer]: 'Die Schlange hat dich erwischt.',
@@ -17,27 +20,7 @@ export function Overlay({
 }) {
   switch (hud.state) {
     case GameState.Menu:
-      return (
-        <Panel>
-          <h1 className="panel__title">MAMBA</h1>
-          <p className="panel__lead">
-            Spinne Netze durchs offene Feld und schliesse Flaechen ein. Erreiche{' '}
-            {hud.targetPercent}%, bevor dich die Schlange erwischt.
-          </p>
-          <ul className="panel__keys">
-            <li>
-              <kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd> oder{' '}
-              <kbd>WASD</kbd> bewegen
-            </li>
-            <li>
-              <kbd>P</kbd> pausieren
-            </li>
-          </ul>
-          <button className="button" onClick={() => command('start')} autoFocus>
-            Spiel starten
-          </button>
-        </Panel>
-      );
+      return <MenuPanel hud={hud} command={command} />;
 
     case GameState.Paused:
       return (
@@ -83,7 +66,8 @@ export function Overlay({
           <p className="panel__lead">
             {hud.score.toLocaleString('de-CH')} Punkte in Level {hud.level}
           </p>
-          <button className="button" onClick={() => command('restart')} autoFocus>
+          <ScoreSubmit score={hud.score} level={hud.level} />
+          <button className="button" onClick={() => command('restart')}>
             Nochmal
           </button>
         </Panel>
@@ -92,6 +76,56 @@ export function Overlay({
     case GameState.Playing:
       return null;
   }
+}
+
+function MenuPanel({
+  hud,
+  command,
+}: {
+  hud: HudState;
+  command: (command: GameCommand) => void;
+}) {
+  const [showScores, setShowScores] = useState(false);
+
+  return (
+    <Panel>
+      <h1 className="panel__title">MAMBA</h1>
+
+      {showScores ? (
+        <>
+          <h2 className="panel__title panel__title--soft">Bestenliste</h2>
+          <Highscores />
+          <button className="button" onClick={() => setShowScores(false)}>
+            Zurueck
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="panel__lead">
+            Spinne Netze durchs offene Feld und schliesse Flaechen ein. Erreiche{' '}
+            {hud.targetPercent}%, bevor dich die Schlange erwischt.
+          </p>
+          <ul className="panel__keys">
+            <li>
+              <kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&rarr;</kbd> oder{' '}
+              <kbd>WASD</kbd> bewegen
+            </li>
+            <li>
+              <kbd>P</kbd> pausieren
+            </li>
+          </ul>
+          <div className="panel__actions">
+            <button className="button" onClick={() => command('start')} autoFocus>
+              Spiel starten
+            </button>
+            <button className="button button--ghost" onClick={() => setShowScores(true)}>
+              Bestenliste
+            </button>
+          </div>
+        </>
+      )}
+    </Panel>
+  );
 }
 
 function Panel({ children, transparent }: { children: React.ReactNode; transparent?: boolean }) {

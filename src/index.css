@@ -338,3 +338,111 @@ kbd {
     width: 56px;
   }
 }
+
+/* Highscores */
+
+.panel__actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.button--ghost {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: min(26rem, 100%);
+  display: grid;
+  gap: 0.25rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.scores__row {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto auto;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.4rem;
+  background: var(--bg-panel);
+  text-align: left;
+}
+
+.scores__row--me {
+  outline: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-panel));
+}
+
+.scores__rank,
+.scores__points {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.scores__rank {
+  color: var(--text-dim);
+}
+
+.scores__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scores__level {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+/* Score submission */
+
+.submit {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: center;
+  width: min(26rem, 100%);
+}
+
+.submit__label {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.submit__row {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.submit__input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  color: var(--text);
+  background: var(--bg-open);
+  border: 1px solid var(--grid-line);
+  border-radius: 0.6rem;
+}
+
+.submit__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.submit__rank {
+  color: var(--accent);
+  font-size: 1.2rem;
+  font-weight: 600;
+}

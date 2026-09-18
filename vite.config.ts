@@ -32,6 +32,14 @@ export default defineConfig({
           include: ['src/{react,ui,render,audio,api}/**/*.test.{ts,tsx}'],
         },
       },
+      {
+        extends: true,
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['server/**/*.test.ts'],
+        },
+      },
     ],
   },
 });
