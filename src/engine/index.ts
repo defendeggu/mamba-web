@@ -5,7 +5,15 @@ export { createGrid, at, isSolid, fillRatio, countCells, clearTrail, idx, inBoun
 export { captureRegions } from './capture';
 export { createPlayer, stepPlayer, pushInput, respawnPlayer } from './player';
 export { createSnake, stepSnake, snakeOccupies } from './snake';
-export { buildGrid, makeLevel, serializeLevel, deserializeLevel, BOARD_WIDTH, BOARD_HEIGHT } from './levels';
+export {
+  buildGrid,
+  makeLevel,
+  levelFromLayout,
+  serializeLevel,
+  deserializeLevel,
+  BOARD_WIDTH,
+  BOARD_HEIGHT,
+} from './levels';
 export { parseAscii, formatAscii, normalizeAscii } from './ascii';
 export { createRng } from './rng';
 export { canTransition, isSimulating } from './machine';

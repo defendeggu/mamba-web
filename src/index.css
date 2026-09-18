@@ -446,3 +446,60 @@ kbd {
   font-size: 1.2rem;
   font-weight: 600;
 }
+
+/* Level editor */
+
+.editor {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 0.75rem;
+  padding: clamp(0.5rem, 2vw, 1rem);
+}
+
+.editor__bar,
+.editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem clamp(0.5rem, 2vw, 1rem);
+  background: var(--bg-panel);
+  border: 1px solid var(--grid-line);
+  border-radius: 0.75rem;
+}
+
+.editor__group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.button--small {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.85rem;
+  min-height: 44px;
+}
+
+.editor__canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  border: 1px solid var(--grid-line);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.editor__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.editor__hint {
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}

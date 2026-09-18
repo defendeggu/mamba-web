@@ -1,6 +1,6 @@
 import { Cell, type Grid, type LevelConfig, type Rng } from './types';
 import { createGrid, recountGrid, setCell } from './grid';
-import { parseAscii } from './ascii';
+import { normalizeAscii, parseAscii } from './ascii';
 
 export const BOARD_WIDTH = 60;
 export const BOARD_HEIGHT = 38;
@@ -24,6 +24,19 @@ export function makeLevel(level: number): LevelConfig {
     playerSpeed: 12 + Math.min(4, (n - 1) * 0.25),
     targetFill: TARGET_FILL,
     webTimeMs: WEB_TIME_MS,
+  };
+}
+
+/** Wraps an editor board into a playable level config. */
+export function levelFromLayout(layout: string, difficulty = 1): LevelConfig {
+  const lines = normalizeAscii(layout).split('\n');
+  return {
+    ...makeLevel(difficulty),
+    name: 'Eigenes Level',
+    width: lines[0]?.length ?? BOARD_WIDTH,
+    height: lines.length,
+    layout,
+    obstacleCount: 0,
   };
 }
 

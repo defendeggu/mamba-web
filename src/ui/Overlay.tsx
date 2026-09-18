@@ -14,13 +14,15 @@ const DEATH_MESSAGE: Record<DeathCause, string> = {
 export function Overlay({
   hud,
   command,
+  onOpenEditor,
 }: {
   hud: HudState;
   command: (command: GameCommand) => void;
+  onOpenEditor: () => void;
 }) {
   switch (hud.state) {
     case GameState.Menu:
-      return <MenuPanel hud={hud} command={command} />;
+      return <MenuPanel hud={hud} command={command} onOpenEditor={onOpenEditor} />;
 
     case GameState.Paused:
       return (
@@ -81,9 +83,11 @@ export function Overlay({
 function MenuPanel({
   hud,
   command,
+  onOpenEditor,
 }: {
   hud: HudState;
   command: (command: GameCommand) => void;
+  onOpenEditor: () => void;
 }) {
   const [showScores, setShowScores] = useState(false);
 
@@ -120,6 +124,9 @@ function MenuPanel({
             </button>
             <button className="button button--ghost" onClick={() => setShowScores(true)}>
               Bestenliste
+            </button>
+            <button className="button button--ghost" onClick={onOpenEditor}>
+              Editor
             </button>
           </div>
         </>
