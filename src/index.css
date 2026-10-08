@@ -176,6 +176,12 @@ body {
   display: block;
   position: absolute;
   inset: 0;
+  /* Without an explicit size, a replaced element's own width/height attributes
+     (which the renderer sets to the device-pixel backing store) win over
+     inset:0 whenever devicePixelRatio isn't exactly 1 - the canvas then renders
+     at its backing-store pixel count in CSS pixels and overflows the board. */
+  width: 100%;
+  height: 100%;
 }
 
 /* Overlays */
