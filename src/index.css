@@ -327,14 +327,6 @@ body {
   color: var(--danger);
 }
 
-.panel__version {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--text-dim);
-  opacity: 0.7;
-}
-
 .panel__keys {
   margin: 0;
   padding: 0;
@@ -399,6 +391,25 @@ kbd {
   outline-offset: 2px;
 }
 
+/* Footer */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.footer__link {
+  color: inherit;
+}
+
+.footer__link:hover {
+  color: var(--accent);
+}
+
 /* Touch controls - hidden wherever a fine pointer is available. */
 
 .dpad {
@@ -461,10 +472,15 @@ kbd {
   .app {
     display: grid;
     grid-template-columns: 1fr auto;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'hud hud'
-      'board dpad';
+      'board dpad'
+      'footer footer';
+  }
+
+  .footer {
+    grid-area: footer;
   }
 
   .hud {
@@ -564,7 +580,7 @@ kbd {
 
 .scores__row {
   display: grid;
-  grid-template-columns: 2rem 1fr auto auto;
+  grid-template-columns: 2rem 1fr auto auto auto;
   gap: 0.6rem;
   align-items: baseline;
   padding: 0.35rem 0.6rem;
@@ -594,6 +610,7 @@ kbd {
   white-space: nowrap;
 }
 
+.scores__theme,
 .scores__level {
   font-size: 0.8rem;
   color: var(--text-dim);
@@ -784,10 +801,6 @@ kbd {
   color: var(--text);
 }
 
-:root[data-theme='retro'] .panel__version {
-  opacity: 1;
-}
-
 :root[data-theme='retro'] kbd {
   border-radius: 0;
   border: 1px solid #000000;
@@ -874,18 +887,27 @@ kbd {
 }
 
 :root[data-theme='retro'] .scores__row--me .scores__rank,
+:root[data-theme='retro'] .scores__row--me .scores__theme,
 :root[data-theme='retro'] .scores__row--me .scores__level {
   color: #ffffff;
+}
+
+/* A sunken status bar, like the bottom of a Windows 3.1 window. */
+:root[data-theme='retro'] .footer {
+  padding: 0.15rem 0.5rem;
+  border: 1px solid;
+  border-color: var(--bevel-shadow) var(--bevel-light) var(--bevel-light) var(--bevel-shadow);
 }
 
 /* The touch layout is a grid with named areas; give the title bar its own row. */
 @media (pointer: coarse) and (orientation: landscape) {
   :root[data-theme='retro'] .app {
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
       'title title'
       'hud hud'
-      'board dpad';
+      'board dpad'
+      'footer footer';
   }
 
   :root[data-theme='retro'] .app::before {

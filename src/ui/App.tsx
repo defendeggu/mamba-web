@@ -4,6 +4,7 @@ import { useSwipe } from '../react/useSwipe';
 import { MobileControls } from '../react/MobileControls';
 import { createAudio } from '../audio/audio';
 import { type GameEvent, type Grid, type LevelConfig, levelFromLayout } from '../engine';
+import { Footer } from './Footer';
 import { Hud } from './Hud';
 import { Overlay } from './Overlay';
 import { LevelEditor, gridFromHash } from './LevelEditor';
@@ -83,6 +84,7 @@ function GameView({
       </div>
 
       <MobileControls onPress={pushInput} />
+      <Footer />
     </div>
   );
 }

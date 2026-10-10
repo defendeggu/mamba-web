@@ -2,6 +2,12 @@ import { type Theme, isTheme, palettes } from '../render/palette';
 
 const THEME_KEY = 'mamba.theme';
 
+export const THEME_LABELS: Record<Theme, string> = {
+  dark: 'Dunkel',
+  light: 'Hell',
+  retro: 'Retro',
+};
+
 export function rememberedTheme(): Theme {
   try {
     const stored = localStorage.getItem(THEME_KEY);

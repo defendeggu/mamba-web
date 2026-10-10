@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type ScoreRow, fetchTopScores } from '../api/scores';
+import { THEME_LABELS } from './theme';
 
 export function Highscores({
   highlightId,
@@ -34,6 +35,7 @@ export function Highscores({
         <li key={row.id} className={`scores__row${row.id === highlightId ? ' scores__row--me' : ''}`}>
           <span className="scores__rank">{index + 1}</span>
           <span className="scores__name">{row.name}</span>
+          <span className="scores__theme">{row.theme ? THEME_LABELS[row.theme] : '–'}</span>
           <span className="scores__level">Lv {row.level}</span>
           <span className="scores__points">{row.score.toLocaleString('de-CH')}</span>
         </li>

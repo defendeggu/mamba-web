@@ -4,7 +4,7 @@ import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
-import { openScoreStore } from './db.js';
+import { THEMES, openScoreStore } from './db.js';
 
 // Both the dev process and the container run from the directory holding
 // package.json, so the deployed build can always report its own version.
@@ -35,6 +35,8 @@ const submitSchema = z.object({
     .max(16, 'Name ist zu lang'),
   score: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   level: z.number().int().min(1).max(MAX_LEVEL),
+  // Optional so a browser still running an older frontend can keep submitting.
+  theme: z.enum(THEMES).optional(),
 });
 
 const listQuerySchema = z.object({
@@ -72,12 +74,12 @@ export function buildServer(dbFile = DB_FILE) {
         });
       }
 
-      const { name, score, level } = parsed.data;
+      const { name, score, level, theme } = parsed.data;
       if (score > level * MAX_POINTS_PER_LEVEL) {
         return reply.status(422).send({ error: 'Punktzahl ist fuer dieses Level nicht plausibel' });
       }
 
-      const row = store.submit({ name, score, level });
+      const row = store.submit({ name, score, level, theme: theme ?? null });
       return reply.status(201).send({ score: row, rank: store.rankOf(score) });
     },
   );

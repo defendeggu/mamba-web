@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { rememberName, rememberedName, submitScore } from '../api/scores';
 import { Highscores } from './Highscores';
+import { rememberedTheme } from './theme';
 
 type Status = 'idle' | 'sending' | 'done' | 'error';
 
@@ -16,7 +17,13 @@ export function ScoreSubmit({ score, level }: { score: number; level: number }) 
     setMessage(null);
 
     try {
-      const result = await submitScore({ name: name.trim(), score, level });
+      // The theme can only be changed in the menu, so the current one is the one played in.
+      const result = await submitScore({
+        name: name.trim(),
+        score,
+        level,
+        theme: rememberedTheme(),
+      });
       rememberName(name.trim());
       setEntryId(result.score.id);
       setMessage(`Platz ${result.rank}`);

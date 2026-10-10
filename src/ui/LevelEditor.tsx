@@ -9,6 +9,7 @@ import {
   serializeLevel,
 } from '../engine';
 import { activePalette } from '../render/palette';
+import { Footer } from './Footer';
 
 const SIZES = [
   { label: 'Klein', width: 40, height: 26 },
@@ -193,6 +194,7 @@ export function LevelEditor({
           </button>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { DeathCause, type GameCommand, GameState } from '../engine';
 import type { HudState } from '../react/useGame';
-import type { Theme } from '../render/palette';
+import { THEMES, type Theme } from '../render/palette';
 import { Highscores } from './Highscores';
 import { ScoreSubmit } from './ScoreSubmit';
-import { applyTheme, rememberedTheme } from './theme';
+import { THEME_LABELS, applyTheme, rememberedTheme } from './theme';
 
 const DEATH_MESSAGE: Record<DeathCause, string> = {
   [DeathCause.SnakeHitPlayer]: 'Die Schlange hat dich erwischt.',
@@ -132,18 +132,11 @@ function MenuPanel({
               Editor
             </button>
           </div>
-          <p className="panel__version">Version {__APP_VERSION__}</p>
         </>
       )}
     </Panel>
   );
 }
-
-const THEMES: { value: Theme; label: string }[] = [
-  { value: 'dark', label: 'Dunkel' },
-  { value: 'light', label: 'Hell' },
-  { value: 'retro', label: 'Retro' },
-];
 
 function ThemeSwitch() {
   const [theme, setTheme] = useState(rememberedTheme);
@@ -159,7 +152,7 @@ function ThemeSwitch() {
         Darstellung
       </span>
       <div className="theme-switch__options">
-        {THEMES.map(({ value, label }) => (
+        {THEMES.map((value) => (
           <button
             key={value}
             type="button"
@@ -167,7 +160,7 @@ function ThemeSwitch() {
             aria-pressed={theme === value}
             onClick={() => choose(value)}
           >
-            {label}
+            {THEME_LABELS[value]}
           </button>
         ))}
       </div>

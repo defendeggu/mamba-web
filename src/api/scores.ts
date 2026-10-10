@@ -1,8 +1,12 @@
+import type { Theme } from '../render/palette';
+
 export interface ScoreRow {
   id: number;
   name: string;
   score: number;
   level: number;
+  /** null for entries from before the theme was recorded. */
+  theme: Theme | null;
   createdAt: string;
 }
 
@@ -36,6 +40,7 @@ export async function submitScore(entry: {
   name: string;
   score: number;
   level: number;
+  theme: Theme;
 }): Promise<SubmitResult> {
   const response = await fetch('/api/scores', {
     method: 'POST',
