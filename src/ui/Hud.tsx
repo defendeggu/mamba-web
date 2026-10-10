@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import type { HudState } from '../react/useGame';
-import { palette } from '../render/palette';
 
 const WARNING_SECONDS = 5;
 
@@ -74,6 +73,7 @@ function Lives({ count }: { count: number }) {
 }
 
 // Mirrors drawPlayer in the renderer, in cell units: body radius 0.36, legs reach 1.9x that.
+// Colours come from CSS so they follow the theme.
 const SPIDER_RADIUS = 0.36;
 const SPIDER_LEGS = Array.from({ length: 8 }, (_, i) => {
   const angle = (i / 8) * Math.PI * 2;
@@ -84,12 +84,12 @@ const SPIDER_LEGS = Array.from({ length: 8 }, (_, i) => {
 function SpiderIcon() {
   return (
     <svg className="lives__spider" viewBox="-0.75 -0.75 1.5 1.5" aria-hidden="true">
-      <g stroke={palette.spiderLeg} strokeWidth={0.09} strokeLinecap="round">
+      <g className="lives__legs" strokeWidth={0.09} strokeLinecap="round">
         {SPIDER_LEGS.map((leg, i) => (
           <line key={i} x1={0} y1={0} x2={leg.x} y2={leg.y} />
         ))}
       </g>
-      <circle r={SPIDER_RADIUS} fill={palette.spider} />
+      <circle className="lives__body" r={SPIDER_RADIUS} />
     </svg>
   );
 }

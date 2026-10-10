@@ -8,7 +8,7 @@ import {
   formatAscii,
   serializeLevel,
 } from '../engine';
-import { palette } from '../render/palette';
+import { activePalette } from '../render/palette';
 
 const SIZES = [
   { label: 'Klein', width: 40, height: 26 },
@@ -81,6 +81,7 @@ export function LevelEditor({
     const originX = (canvas.width - cell * grid.width) / 2;
     const originY = (canvas.height - cell * grid.height) / 2;
 
+    const palette = activePalette();
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 

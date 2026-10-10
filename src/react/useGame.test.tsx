@@ -64,6 +64,8 @@ describe('App wiring', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
   });
 
   /** Drives the animation loop by hand, one frame at a time. */
@@ -142,6 +144,20 @@ describe('App wiring', () => {
     } finally {
       input.remove();
     }
+  });
+
+  it('switches to the light theme from the menu and remembers it', () => {
+    render(<App />);
+
+    const light = screen.getByRole('button', { name: 'Hell' });
+    act(() => light.click());
+
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('mamba.theme')).toBe('light');
+    expect(light.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Dunkel' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
   });
 
   it('pauses when the window loses focus', () => {

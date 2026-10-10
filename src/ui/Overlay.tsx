@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { DeathCause, type GameCommand, GameState } from '../engine';
 import type { HudState } from '../react/useGame';
+import type { Theme } from '../render/palette';
 import { Highscores } from './Highscores';
 import { ScoreSubmit } from './ScoreSubmit';
+import { applyTheme, rememberedTheme } from './theme';
 
 const DEATH_MESSAGE: Record<DeathCause, string> = {
   [DeathCause.SnakeHitPlayer]: 'Die Schlange hat dich erwischt.',
@@ -118,6 +120,7 @@ function MenuPanel({
               <kbd>P</kbd> pausieren
             </li>
           </ul>
+          <ThemeSwitch />
           <div className="panel__actions">
             <button className="button" onClick={() => command('start')} autoFocus>
               Spiel starten
@@ -133,6 +136,41 @@ function MenuPanel({
         </>
       )}
     </Panel>
+  );
+}
+
+const THEMES: { value: Theme; label: string }[] = [
+  { value: 'dark', label: 'Dunkel' },
+  { value: 'light', label: 'Hell' },
+];
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useState(rememberedTheme);
+
+  function choose(next: Theme): void {
+    applyTheme(next);
+    setTheme(next);
+  }
+
+  return (
+    <div className="theme-switch" role="group" aria-labelledby="theme-switch-label">
+      <span id="theme-switch-label" className="theme-switch__label">
+        Darstellung
+      </span>
+      <div className="theme-switch__options">
+        {THEMES.map(({ value, label }) => (
+          <button
+            key={value}
+            type="button"
+            className="theme-switch__option"
+            aria-pressed={theme === value}
+            onClick={() => choose(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

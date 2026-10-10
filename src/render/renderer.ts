@@ -1,5 +1,5 @@
 import { Cell, type GameSnapshot, GameState, type Grid, type Vec2 } from '../engine';
-import { palette } from './palette';
+import { activePalette } from './palette';
 
 export interface Renderer {
   resize(cssWidth: number, cssHeight: number): void;
@@ -31,6 +31,7 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   const playerPos: Smoothed = { x: 0, y: 0 };
   const snakePositions: Smoothed[] = [];
   let elapsed = 0;
+  let palette = activePalette();
 
   /**
    * Only the backing store is set here. The display size comes from CSS, which
@@ -68,6 +69,8 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   function draw(snapshot: GameSnapshot, dtMs: number): void {
     const dtSeconds = Math.min(dtMs, 100) / 1000;
     elapsed += dtSeconds;
+    // Re-read per frame so a theme switch shows up without recreating the renderer.
+    palette = activePalette();
 
     const { grid, player, state } = snapshot;
 
