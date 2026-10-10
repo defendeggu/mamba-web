@@ -142,6 +142,7 @@ function MenuPanel({
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'dark', label: 'Dunkel' },
   { value: 'light', label: 'Hell' },
+  { value: 'retro', label: 'Retro' },
 ];
 
 function ThemeSwitch() {

@@ -1,10 +1,11 @@
-import { type Theme, palettes } from '../render/palette';
+import { type Theme, isTheme, palettes } from '../render/palette';
 
 const THEME_KEY = 'mamba.theme';
 
 export function rememberedTheme(): Theme {
   try {
-    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    const stored = localStorage.getItem(THEME_KEY);
+    return isTheme(stored) ? stored : 'dark';
   } catch {
     return 'dark';
   }

@@ -1,4 +1,12 @@
-import { Cell, type GameSnapshot, GameState, type Grid, type Vec2 } from '../engine';
+import {
+  Cell,
+  type GameSnapshot,
+  GameState,
+  type Grid,
+  type Player,
+  type Snake,
+  type Vec2,
+} from '../engine';
 import { activePalette } from './palette';
 
 export interface Renderer {
@@ -130,11 +138,60 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.fillStyle = palette.filled;
     ctx.fill(paths[Cell.FILLED] as Path2D);
 
+    if (palette.edge !== null) drawEdges(grid, cell, palette.edge);
+
+    // A thread is drawn with the player; its cells are plain open ground here.
+    if (palette.trailThread !== null) {
+      ctx.fillStyle = palette.open;
+      ctx.fill(paths[Cell.TRAIL] as Path2D);
+      return;
+    }
+
     const pulse = 0.65 + 0.35 * Math.sin(elapsed * 9);
     ctx.fillStyle = palette.trail;
     ctx.globalAlpha = pulse;
     ctx.fill(paths[Cell.TRAIL] as Path2D);
     ctx.globalAlpha = 1;
+  }
+
+  /** Outlines every side where captured or solid ground borders open ground. */
+  function drawEdges(grid: Grid, cell: number, color: string): void {
+    const isWall = (x: number, y: number): boolean => {
+      const value = grid.cells[y * grid.width + x];
+      return value === Cell.FILLED || value === Cell.SOLID;
+    };
+    const opens = (x: number, y: number): boolean =>
+      x >= 0 && y >= 0 && x < grid.width && y < grid.height && !isWall(x, y);
+
+    const path = new Path2D();
+    for (let y = 0; y < grid.height; y++) {
+      for (let x = 0; x < grid.width; x++) {
+        if (!isWall(x, y)) continue;
+        const left = x * cell;
+        const top = y * cell;
+        if (opens(x, y - 1)) {
+          path.moveTo(left, top);
+          path.lineTo(left + cell, top);
+        }
+        if (opens(x, y + 1)) {
+          path.moveTo(left, top + cell);
+          path.lineTo(left + cell, top + cell);
+        }
+        if (opens(x - 1, y)) {
+          path.moveTo(left, top);
+          path.lineTo(left, top + cell);
+        }
+        if (opens(x + 1, y)) {
+          path.moveTo(left + cell, top);
+          path.lineTo(left + cell, top + cell);
+        }
+      }
+    }
+
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1, Math.round(cell * 0.12));
+    ctx.lineCap = 'square';
+    ctx.stroke(path);
   }
 
   function drawSnakes(snapshot: GameSnapshot, cell: number, dtSeconds: number): void {
@@ -153,6 +210,11 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
 
       const head = snake.body[0] as Vec2;
       approach(smoothed, head.x, head.y, dtSeconds);
+
+      if (palette.snakeTube !== null) {
+        drawSnakeTube(snake, smoothed, cell, palette.snakeTube);
+        continue;
+      }
 
       for (let i = snake.body.length - 1; i >= 1; i--) {
         const seg = snake.body[i] as Vec2;
@@ -176,6 +238,70 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     }
   }
 
+  /** WinMamba style: an outlined tube with a dashed stripe, and an outlined head. */
+  function drawSnakeTube(
+    snake: Snake,
+    head: Smoothed,
+    cell: number,
+    tube: { outline: string; stripe: string },
+  ): void {
+    const cx = (head.x + 0.5) * cell;
+    const cy = (head.y + 0.5) * cell;
+
+    const spine = new Path2D();
+    spine.moveTo(cx, cy);
+    for (let i = 1; i < snake.body.length; i++) {
+      const seg = snake.body[i] as Vec2;
+      spine.lineTo((seg.x + 0.5) * cell, (seg.y + 0.5) * cell);
+    }
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    ctx.strokeStyle = tube.outline;
+    ctx.lineWidth = cell * 0.7;
+    ctx.stroke(spine);
+
+    ctx.strokeStyle = palette.snakeBody;
+    ctx.lineWidth = cell * 0.48;
+    ctx.stroke(spine);
+
+    ctx.strokeStyle = tube.stripe;
+    ctx.lineWidth = Math.max(1, cell * 0.14);
+    ctx.setLineDash([cell * 0.3, cell * 0.3]);
+    ctx.stroke(spine);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = tube.outline;
+    circle(cx, cy, cell * 0.52);
+    ctx.fillStyle = palette.snakeHead;
+    circle(cx, cy, cell * 0.4);
+
+    ctx.fillStyle = palette.snakeEye;
+    const eye = cell * 0.11;
+    circle(cx + snake.dx * cell * 0.16, cy - cell * 0.12, eye);
+    circle(cx + snake.dx * cell * 0.16, cy + cell * 0.12, eye);
+  }
+
+  /** The web as a thread: anchor -> trail cells in order -> the spider. */
+  function drawThread(grid: Grid, player: Player, cell: number, width: number): void {
+    if (!player.layingTrail || grid.trailPath.length === 0) return;
+
+    const center = (v: number): number => (v + 0.5) * cell;
+    ctx.beginPath();
+    ctx.moveTo(center(player.anchor.x), center(player.anchor.y));
+    for (const index of grid.trailPath) {
+      ctx.lineTo(center(index % grid.width), center(Math.floor(index / grid.width)));
+    }
+    ctx.lineTo(center(playerPos.x), center(playerPos.y));
+
+    ctx.strokeStyle = palette.trail;
+    ctx.lineWidth = Math.max(1, cell * width);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
   function drawPlayer(
     snapshot: GameSnapshot,
     cell: number,
@@ -184,6 +310,10 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
   ): void {
     const { player } = snapshot;
     approach(playerPos, player.x, player.y, dtSeconds);
+
+    if (palette.trailThread !== null) {
+      drawThread(snapshot.grid, player, cell, palette.trailThread);
+    }
 
     const cx = (playerPos.x + 0.5) * cell;
     const cy = (playerPos.y + 0.5) * cell;

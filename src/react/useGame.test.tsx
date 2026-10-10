@@ -160,6 +160,16 @@ describe('App wiring', () => {
     );
   });
 
+  it('offers the retro theme and restores it on the next visit', () => {
+    const { unmount } = render(<App />);
+    act(() => screen.getByRole('button', { name: 'Retro' }).click());
+    expect(document.documentElement.dataset.theme).toBe('retro');
+    unmount();
+
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Retro' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('pauses when the window loses focus', () => {
     render(<App />);
     act(() => screen.getByRole('button', { name: /starten/i }).click());

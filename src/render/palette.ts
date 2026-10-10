@@ -1,4 +1,9 @@
-export type Theme = 'dark' | 'light';
+export const THEMES = ['dark', 'light', 'retro'] as const;
+export type Theme = (typeof THEMES)[number];
+
+export function isTheme(value: unknown): value is Theme {
+  return THEMES.includes(value as Theme);
+}
 
 export interface Palette {
   background: string;
@@ -20,6 +25,16 @@ export interface Palette {
   snakeHead: string;
   snakeBody: string;
   snakeEye: string;
+
+  /** Outline where captured/solid ground meets open ground; null draws none. */
+  edge: string | null;
+  /**
+   * Draw the web as a thin thread of this width (in cells) through its path
+   * instead of filling its cells; null fills the cells.
+   */
+  trailThread: number | null;
+  /** Draw snakes as an outlined, striped tube instead of a chain of dots; null for dots. */
+  snakeTube: { outline: string; stripe: string } | null;
 }
 
 export const palettes: Record<Theme, Palette> = {
@@ -43,6 +58,10 @@ export const palettes: Record<Theme, Palette> = {
     snakeHead: '#34d399',
     snakeBody: '#10b981',
     snakeEye: '#052e21',
+
+    edge: null,
+    trailThread: null,
+    snakeTube: null,
   },
   light: {
     background: '#e2e8f0',
@@ -64,10 +83,41 @@ export const palettes: Record<Theme, Palette> = {
     snakeHead: '#059669',
     snakeBody: '#10b981',
     snakeEye: '#022c22',
+
+    edge: null,
+    trailThread: null,
+    snakeTube: null,
+  },
+  // Windows 3.1 WinMamba: VGA grey and cyan, black outlines.
+  retro: {
+    background: '#c0c0c0',
+    open: '#00ffff',
+    gridLine: '#000000',
+
+    filled: '#c0c0c0',
+    filledEdge: '#000000',
+    solid: '#c0c0c0',
+    solidEdge: '#000000',
+
+    trail: '#000000',
+    trailCore: '#000000',
+
+    spider: '#ffff00',
+    spiderLeg: '#000000',
+    spiderDanger: '#ff0000',
+
+    snakeHead: '#ffff00',
+    snakeBody: '#00a800',
+    snakeEye: '#000000',
+
+    edge: '#000000',
+    trailThread: 0.18,
+    snakeTube: { outline: '#000000', stripe: '#ffff00' },
   },
 };
 
 /** The palette for the theme currently applied to the document. */
 export function activePalette(): Palette {
-  return document.documentElement.dataset.theme === 'light' ? palettes.light : palettes.dark;
+  const theme = document.documentElement.dataset.theme;
+  return isTheme(theme) ? palettes[theme] : palettes.dark;
 }

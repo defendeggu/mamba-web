@@ -58,6 +58,42 @@
   color-scheme: light;
 }
 
+/* Windows 3.1, after the original WinMamba. */
+:root[data-theme='retro'] {
+  --bg: #c0c0c0;
+  --bg-panel: #c0c0c0;
+  --bg-open: #ffffff;
+  --grid-line: #000000;
+
+  --filled: #000080;
+  --filled-glow: #0000a8;
+  --solid: #c0c0c0;
+  --trail: #000000;
+  --trail-glow: #000000;
+  --spider: #ffff00;
+  --spider-leg: #000000;
+  --snake: #00a800;
+  --snake-glow: #ffff00;
+
+  --text: #000000;
+  --text-dim: #000000;
+  --accent: #000080;
+  --danger: #a80000;
+  --on-accent: #ffffff;
+
+  /* Windows 3.1 never dimmed what was behind a dialog. */
+  --overlay: transparent;
+  --overlay-soft: transparent;
+
+  --digits: #0000a8;
+  --bevel-light: #ffffff;
+  --bevel-shadow: #808080;
+
+  --font-ui: 'MS Sans Serif', 'Microsoft Sans Serif', Tahoma, Arial, sans-serif;
+
+  color-scheme: light;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -663,4 +699,196 @@ kbd {
 .editor__hint {
   font-size: 0.85rem;
   color: var(--text-dim);
+}
+
+/*
+ * Retro theme: Windows 3.1 chrome. Everything here only restyles - layout,
+ * sizes and touch targets stay as in the other themes.
+ */
+
+:root[data-theme='retro'] .app::before,
+:root[data-theme='retro'] .editor::before {
+  content: 'Mamba';
+  display: block;
+  margin: calc(-1 * clamp(0.5rem, 2vw, 1rem)) calc(-1 * clamp(0.5rem, 2vw, 1rem)) 0;
+  padding: 0.25rem;
+  background: #000080;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 1px solid #000000;
+}
+
+:root[data-theme='retro'] .hud,
+:root[data-theme='retro'] .editor__bar,
+:root[data-theme='retro'] .editor__footer {
+  border-radius: 0;
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-shadow) var(--bevel-shadow) var(--bevel-light);
+}
+
+:root[data-theme='retro'] .stat__label,
+:root[data-theme='retro'] .hud__timer .stat__label,
+:root[data-theme='retro'] .submit__label,
+:root[data-theme='retro'] .theme-switch__label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+
+:root[data-theme='retro'] .stat__value,
+:root[data-theme='retro'] .hud__timer-value,
+:root[data-theme='retro'] .hud__progress-label {
+  color: var(--digits);
+  font-weight: 700;
+}
+
+:root[data-theme='retro'] .hud__progress-bar {
+  height: 0.9rem;
+  border-radius: 0;
+  border: 2px solid;
+  border-color: var(--bevel-shadow) var(--bevel-light) var(--bevel-light) var(--bevel-shadow);
+}
+
+:root[data-theme='retro'] .hud__progress-fill {
+  background: var(--filled);
+  transition: none;
+}
+
+:root[data-theme='retro'] .board,
+:root[data-theme='retro'] .editor__canvas-wrap {
+  border-radius: 0;
+  border: 1px solid #000000;
+}
+
+/* Dialogs become a grey Windows message box. */
+:root[data-theme='retro'] .overlay {
+  backdrop-filter: none;
+}
+
+:root[data-theme='retro'] .panel {
+  padding: 1.25rem 1.5rem;
+  background: var(--bg);
+  border: 1px solid #000000;
+  box-shadow:
+    inset 2px 2px var(--bevel-light),
+    inset -2px -2px var(--bevel-shadow);
+}
+
+:root[data-theme='retro'] .panel__title {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+:root[data-theme='retro'] .panel__title--soft {
+  color: var(--text);
+}
+
+:root[data-theme='retro'] .panel__version {
+  opacity: 1;
+}
+
+:root[data-theme='retro'] kbd {
+  border-radius: 0;
+  border: 1px solid #000000;
+  background: var(--bg);
+  box-shadow: inset 1px 1px var(--bevel-light), inset -1px -1px var(--bevel-shadow);
+}
+
+/* Raised 3D push buttons; the primary one gets the thick default-button frame. */
+:root[data-theme='retro'] .button,
+:root[data-theme='retro'] .button--ghost,
+:root[data-theme='retro'] .hud__mute,
+:root[data-theme='retro'] .dpad__button,
+:root[data-theme='retro'] .theme-switch__option {
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid #000000;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px var(--bevel-light),
+    inset -2px -2px var(--bevel-shadow);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+:root[data-theme='retro'] .button:not(.button--ghost) {
+  border-width: 2px;
+  font-weight: 700;
+}
+
+:root[data-theme='retro'] .button:hover {
+  filter: none;
+}
+
+:root[data-theme='retro'] .button:active,
+:root[data-theme='retro'] .hud__mute:active,
+:root[data-theme='retro'] .dpad__button:active,
+:root[data-theme='retro'] .theme-switch__option[aria-pressed='true'] {
+  transform: none;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 2px 2px var(--bevel-shadow);
+}
+
+:root[data-theme='retro'] .theme-switch__option[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+:root[data-theme='retro'] .theme-switch__options {
+  padding: 0;
+  gap: 0.25rem;
+  background: none;
+  border: none;
+}
+
+:root[data-theme='retro'] .button:focus-visible,
+:root[data-theme='retro'] .hud__mute:focus-visible,
+:root[data-theme='retro'] .theme-switch__option:focus-visible {
+  outline: 1px dotted #000000;
+  outline-offset: -5px;
+}
+
+/* Sunken white list box and edit field. */
+:root[data-theme='retro'] .scores,
+:root[data-theme='retro'] .submit__input {
+  background: #ffffff;
+  border-radius: 0;
+  border: 2px solid;
+  border-color: var(--bevel-shadow) var(--bevel-light) var(--bevel-light) var(--bevel-shadow);
+}
+
+:root[data-theme='retro'] .scores {
+  padding: 0.2rem;
+}
+
+:root[data-theme='retro'] .scores__row {
+  background: transparent;
+  border-radius: 0;
+}
+
+:root[data-theme='retro'] .scores__row--me {
+  outline: none;
+  background: #000080;
+  color: #ffffff;
+}
+
+:root[data-theme='retro'] .scores__row--me .scores__rank,
+:root[data-theme='retro'] .scores__row--me .scores__level {
+  color: #ffffff;
+}
+
+/* The touch layout is a grid with named areas; give the title bar its own row. */
+@media (pointer: coarse) and (orientation: landscape) {
+  :root[data-theme='retro'] .app {
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'title title'
+      'hud hud'
+      'board dpad';
+  }
+
+  :root[data-theme='retro'] .app::before {
+    grid-area: title;
+  }
 }
