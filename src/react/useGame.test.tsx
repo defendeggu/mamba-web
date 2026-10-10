@@ -122,6 +122,28 @@ describe('App wiring', () => {
     expect(screen.queryByRole('heading', { name: /game over/i })).toBeNull();
   });
 
+  it('leaves keys alone while typing into a text field', () => {
+    render(<App />);
+    act(() => screen.getByRole('button', { name: /starten/i }).click());
+    pumpFrames(120);
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    try {
+      for (const key of ['a', 's', 'w', 'd', 'p', 'ArrowLeft']) {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+        act(() => {
+          input.dispatchEvent(event);
+        });
+        expect(event.defaultPrevented).toBe(false);
+      }
+      pumpFrames(5);
+      expect(screen.queryByRole('heading', { name: /pause/i })).toBeNull();
+    } finally {
+      input.remove();
+    }
+  });
+
   it('pauses when the window loses focus', () => {
     render(<App />);
     act(() => screen.getByRole('button', { name: /starten/i }).click());

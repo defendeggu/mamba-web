@@ -82,6 +82,16 @@ const KEY_TO_DIR: Record<string, Dir> = {
   A: 3,
 };
 
+function isEditable(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return (
+    target.isContentEditable ||
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target instanceof HTMLSelectElement
+  );
+}
+
 export interface UseGameResult {
   hud: HudState;
   command: (command: GameCommand) => void;
@@ -174,6 +184,9 @@ export function useGame(
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
+      // Typing a name must not steer the snake or swallow letters like W/A/S/D/P.
+      if (isEditable(event.target)) return;
+
       const dir = KEY_TO_DIR[event.key];
       if (dir !== undefined) {
         event.preventDefault();
