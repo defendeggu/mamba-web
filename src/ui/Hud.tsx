@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import type { HudState } from '../react/useGame';
+import { palette } from '../render/palette';
 
 const WARNING_SECONDS = 5;
 
@@ -19,7 +21,7 @@ export function Hud({
       <div className="hud__group">
         <Stat label="Punkte" value={hud.score.toLocaleString('de-CH')} />
         <Stat label="Level" value={hud.level} />
-        <Stat label="Leben" value={'●'.repeat(Math.max(0, hud.lives)) || '—'} />
+        <Stat label="Leben" value={<Lives count={hud.lives} />} />
       </div>
 
       <div className="hud__progress" aria-label="Eroberte Flaeche">
@@ -49,11 +51,45 @@ export function Hud({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="stat">
       <span className="stat__label">{label}</span>
       <span className="stat__value">{value}</span>
     </div>
+  );
+}
+
+function Lives({ count }: { count: number }) {
+  const lives = Math.max(0, count);
+  if (lives === 0) return <>—</>;
+
+  return (
+    <span className="lives" role="img" aria-label={`${lives} Leben`}>
+      {Array.from({ length: lives }, (_, i) => (
+        <SpiderIcon key={i} />
+      ))}
+    </span>
+  );
+}
+
+// Mirrors drawPlayer in the renderer, in cell units: body radius 0.36, legs reach 1.9x that.
+const SPIDER_RADIUS = 0.36;
+const SPIDER_LEGS = Array.from({ length: 8 }, (_, i) => {
+  const angle = (i / 8) * Math.PI * 2;
+  const reach = SPIDER_RADIUS * 1.9;
+  return { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
+});
+
+function SpiderIcon() {
+  return (
+    <svg className="lives__spider" viewBox="-0.75 -0.75 1.5 1.5" aria-hidden="true">
+      <g stroke={palette.spiderLeg} strokeWidth={0.09} strokeLinecap="round">
+        {SPIDER_LEGS.map((leg, i) => (
+          <line key={i} x1={0} y1={0} x2={leg.x} y2={leg.y} />
+        ))}
+      </g>
+      <circle r={SPIDER_RADIUS} fill={palette.spider} />
+    </svg>
   );
 }

@@ -104,6 +104,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.lives {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  height: 1.15em;
+}
+
+.lives__spider {
+  width: 1.15em;
+  height: 1.15em;
+}
+
 .hud__progress {
   flex: 1 1 10rem;
   min-width: 8rem;
