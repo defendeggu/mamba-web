@@ -192,6 +192,12 @@ export function createRenderer(canvas: HTMLCanvasElement): Renderer {
     ctx.lineWidth = Math.max(1, Math.round(cell * 0.12));
     ctx.lineCap = 'square';
     ctx.stroke(path);
+
+    // Where solid ground is the same colour as the backdrop (retro), the border
+    // cells blend into the letterbox and the spider looks like it leaves the board.
+    if (palette.solid === palette.background) {
+      ctx.strokeRect(0, 0, cell * grid.width, cell * grid.height);
+    }
   }
 
   function drawSnakes(snapshot: GameSnapshot, cell: number, dtSeconds: number): void {

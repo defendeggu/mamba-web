@@ -778,6 +778,16 @@ kbd {
   border: 1px solid #000000;
 }
 
+/*
+ * Hug the playfield (60x38) instead of filling the window, so there is no empty
+ * strip left and right of it that the pointer could wander into.
+ */
+:root[data-theme='retro'] .board {
+  align-self: center;
+  aspect-ratio: 60 / 38;
+  max-width: 100%;
+}
+
 /* Dialogs become a grey Windows message box. */
 :root[data-theme='retro'] .overlay {
   backdrop-filter: none;
