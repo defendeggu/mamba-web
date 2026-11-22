@@ -3,6 +3,8 @@
 
 FROM node:24-alpine AS builder
 WORKDIR /app
+# electron is a devDependency for the Windows build only; skip its binary.
+ENV ELECTRON_SKIP_BINARY_DOWNLOAD=1
 
 COPY package.json package-lock.json ./
 RUN npm ci

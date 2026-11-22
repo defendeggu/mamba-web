@@ -1,0 +1,30 @@
+name: Windows-Installer
+
+# Builds Mamba-Setup-<version>.exe on a Windows runner (no wine needed).
+# Runs for release tags, pull requests and on demand from the Actions tab.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist:win
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: Mamba-Setup
+          path: release/Mamba-Setup-*.exe
+          if-no-files-found: error
