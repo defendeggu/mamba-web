@@ -4,13 +4,13 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'server-dist', 'coverage', 'node_modules'] },
+  { ignores: ['dist', 'server-dist', 'desktop-dist', 'release', 'coverage', 'node_modules'] },
 
   js.configs.recommended,
   tseslint.configs.recommended,
 
   {
-    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'electron/**/*.ts'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: { ...globals.browser, ...globals.node },

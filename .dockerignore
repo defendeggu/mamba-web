@@ -11,3 +11,5 @@ data
 .vscode
 .idea
 README.md
+desktop-dist
+release

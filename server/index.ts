@@ -4,18 +4,29 @@ import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import { resolve } from 'node:path';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { THEMES, openScoreStore } from './db.js';
-
-// Both the dev process and the container run from the directory holding
-// package.json, so the deployed build can always report its own version.
-const { version: VERSION } = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'),
-) as { version: string };
 
 const PORT = Number(process.env['PORT'] ?? 8080);
 const HOST = process.env['HOST'] ?? '0.0.0.0';
-const DB_FILE = process.env['DB_FILE'] ?? resolve(process.cwd(), 'data/mamba.db');
-const STATIC_DIR = resolve(process.cwd(), 'dist');
+
+export interface ServerOptions {
+  dbFile?: string;
+  /** Built frontend to serve; skipped when the directory does not exist. */
+  staticDir?: string;
+  version?: string;
+  logLevel?: string;
+}
+
+// Both the dev process and the container run from the directory holding
+// package.json, so the deployed build can always report its own version.
+// The desktop app has no meaningful cwd and passes everything explicitly.
+function readVersion(): string {
+  const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as {
+    version: string;
+  };
+  return pkg.version;
+}
 
 /**
  * The score is computed client-side and is therefore forgeable. A per-level
@@ -43,9 +54,16 @@ const listQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(20),
 });
 
-export function buildServer(dbFile = DB_FILE) {
+export function buildServer(options: ServerOptions = {}) {
+  const {
+    dbFile = process.env['DB_FILE'] ?? resolve(process.cwd(), 'data/mamba.db'),
+    staticDir = resolve(process.cwd(), 'dist'),
+    version = readVersion(),
+    logLevel = process.env['LOG_LEVEL'] ?? 'info',
+  } = options;
+
   const store = openScoreStore(dbFile);
-  const app = Fastify({ logger: { level: process.env['LOG_LEVEL'] ?? 'info' } });
+  const app = Fastify({ logger: { level: logLevel } });
 
   app.register(rateLimit, {
     max: 60,
@@ -53,7 +71,7 @@ export function buildServer(dbFile = DB_FILE) {
     allowList: [],
   });
 
-  app.get('/api/health', async () => ({ status: 'ok', version: VERSION }));
+  app.get('/api/health', async () => ({ status: 'ok', version }));
 
   app.get('/api/scores', async (request, reply) => {
     const parsed = listQuerySchema.safeParse(request.query);
@@ -84,8 +102,8 @@ export function buildServer(dbFile = DB_FILE) {
     },
   );
 
-  if (existsSync(STATIC_DIR)) {
-    app.register(fastifyStatic, { root: STATIC_DIR });
+  if (existsSync(staticDir)) {
+    app.register(fastifyStatic, { root: staticDir });
 
     // Single-page app: unknown non-API paths serve the shell.
     app.setNotFoundHandler((request, reply) => {
@@ -100,7 +118,10 @@ export function buildServer(dbFile = DB_FILE) {
   return app;
 }
 
-const isEntryPoint = process.argv[1] !== undefined && import.meta.url.endsWith('index.js');
+// Exact path comparison: the desktop app imports this module from its own
+// index.js and must not start a second, listening server.
+const isEntryPoint =
+  process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isEntryPoint) {
   const app = buildServer();

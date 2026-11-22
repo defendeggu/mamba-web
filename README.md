@@ -95,6 +95,49 @@ docker run -d --name mamba -p 8080:8080 -v mamba-data:/data --restart unless-sto
 | `DB_FILE` | `/data/mamba.db` | Pfad zur SQLite-Datei |
 | `LOG_LEVEL` | `info` | Fastify-Loglevel |
 
+## Windows-Desktop-App
+
+Neben der Web-Version gibt es Mamba als installierbare Windows-App (Electron). Sie startet in
+einem eigenen Fenster, braucht weder Browser noch Internet und führt eine **lokale Bestenliste**
+in `%APPDATA%\Mamba\mamba.db`. Diese Datei bleibt bei Updates und beim Deinstallieren erhalten.
+
+### Installieren
+
+`Mamba-Setup-<version>.exe` ausführen. Der Installer fragt nach dem Zielordner, braucht keine
+Administratorrechte und legt Verknüpfungen im Startmenü und auf dem Desktop an. Weil die Datei
+nicht signiert ist, warnt Windows SmartScreen beim ersten Start: *Weitere Informationen* →
+*Trotzdem ausführen*.
+
+### Installer bauen
+
+Am einfachsten über GitHub Actions: Der Workflow *Windows-Installer* läuft bei jedem `v*`-Tag
+und jedem Pull Request und lässt sich im Actions-Tab auch von Hand starten. Die fertige `.exe` liegt danach als Artefakt
+*Mamba-Setup* am Workflow-Lauf.
+
+Lokal auf einem Windows-Rechner mit Node.js:
+
+```bash
+npm ci
+npm run dist:win     # erzeugt release/Mamba-Setup-<version>.exe
+```
+
+Unter Linux braucht der Installer-Schritt zusätzlich `wine`. Ohne wine entsteht immerhin die
+lauffähige, unverpackte App in `release/win-unpacked/`.
+
+Zum Ausprobieren ohne Installer startet `npm run desktop` die App direkt.
+
+### Wie die App aufgebaut ist
+
+`electron/main.ts` lädt denselben Fastify-Server wie die Web-Version, öffnet aber keinen
+Netzwerk-Port. Das Fenster lädt die Seite über das eigene Protokoll `app://mamba`, und jede
+Anfrage geht per `fastify.inject()` direkt an den Server. Daher gibt es keine Firewall-Abfrage,
+und der Ursprung bleibt über Neustarts gleich, sodass die Darstellungswahl im `localStorage`
+erhalten bleibt. Links nach aussen (z. B. die Lizenz) öffnen sich im Standardbrowser.
+
+Einschränkung: Der Teilen-Link aus dem Level-Editor beginnt in der Desktop-App mit
+`app://mamba/` und lässt sich nirgends öffnen. Level teilen funktioniert vorerst nur in der
+Web-Version.
+
 ## Entwicklung
 
 Voraussetzung ist **Node.js 22.13 oder neuer** – der Server nutzt das eingebaute `node:sqlite`.
